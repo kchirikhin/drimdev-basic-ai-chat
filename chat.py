@@ -1,4 +1,6 @@
 import argparse
+import itertools
+import threading
 import time
 
 from openai import OpenAI
@@ -7,6 +9,15 @@ GREEN = "\033[32m"
 RED = "\033[31m"
 GREY = "\033[90m"
 RESET = "\033[0m"
+
+
+def spinner(stop_event):
+    for frame in itertools.cycle("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"):
+        if stop_event.is_set():
+            break
+        print(f"\r{GREY}{frame} Ассистент думает...{RESET}", end="", flush=True)
+        time.sleep(0.1)
+    print("\r\033[K", end="", flush=True)
 
 PROVIDERS = {
     "ollama": {"base_url": "http://localhost:11434/v1",
@@ -38,7 +49,14 @@ def main():
     args = parser.parse_args()
     while True:
         question = input(f"{GREEN}Вы: {RESET}")
-        response, tokens, duration = ask(question, provider=args.provider, model=args.model)
+        stop_event = threading.Event()
+        spinner_thread = threading.Thread(target=spinner, args=(stop_event,))
+        spinner_thread.start()
+        try:
+            response, tokens, duration = ask(question, provider=args.provider, model=args.model)
+        finally:
+            stop_event.set()
+            spinner_thread.join()
         print(f"{RED}Ассистент:{RESET} {response}")
         print(f"{GREY}{tokens} токенов за {duration:.2f} сек = {tokens / duration:.1f} ток/сек{RESET}\n")
 
