@@ -1,4 +1,5 @@
 import argparse
+import time
 
 from openai import OpenAI
 
@@ -14,11 +15,13 @@ PROVIDERS = {
 def ask(question, provider="ollama", model=None):
     cfg = PROVIDERS[provider]
     client = OpenAI(base_url=cfg["base_url"], api_key=cfg["api_key"])
+    start = time.perf_counter()
     response = client.chat.completions.create(
         model=model or cfg["model"],
         messages=[{"role": "user", "content": question}],
     )
-    return response.choices[0].message.content
+    duration = time.perf_counter() - start
+    return response.choices[0].message.content, response.usage.completion_tokens, duration
 
 
 def main():
@@ -29,8 +32,9 @@ def main():
                         help="Модель провайдера")
     args = parser.parse_args()
     while True:
-        response = ask(input("Вы: "), provider=args.provider, model=args.model)
-        print(f"Ассистент: {response}\n")
+        response, tokens, duration = ask(input("Вы: "), provider=args.provider, model=args.model)
+        print(f"Ассистент: {response}")
+        print(f"{tokens} токенов за {duration:.2f} сек = {tokens / duration:.1f} ток/сек\n")
 
 
 if __name__ == "__main__":
