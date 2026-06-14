@@ -3,6 +3,11 @@ import time
 
 from openai import OpenAI
 
+GREEN = "\033[32m"
+RED = "\033[31m"
+GREY = "\033[90m"
+RESET = "\033[0m"
+
 PROVIDERS = {
     "ollama": {"base_url": "http://localhost:11434/v1",
                "api_key": "ollama",
@@ -32,9 +37,10 @@ def main():
                         help="Модель провайдера")
     args = parser.parse_args()
     while True:
-        response, tokens, duration = ask(input("Вы: "), provider=args.provider, model=args.model)
-        print(f"Ассистент: {response}")
-        print(f"{tokens} токенов за {duration:.2f} сек = {tokens / duration:.1f} ток/сек\n")
+        question = input(f"{GREEN}Вы: {RESET}")
+        response, tokens, duration = ask(question, provider=args.provider, model=args.model)
+        print(f"{RED}Ассистент:{RESET} {response}")
+        print(f"{GREY}{tokens} токенов за {duration:.2f} сек = {tokens / duration:.1f} ток/сек{RESET}\n")
 
 
 if __name__ == "__main__":
