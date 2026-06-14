@@ -8,7 +8,7 @@ PROVIDERS = {
                "model": "qwen2.5-coder:7b"},
     "lmstudio": {"base_url": "http://localhost:1234/v1",
                  "api_key": "lm-studio",
-                 "model": "имя-модели-из-LM-Studio"},
+                 "model": "mistral-7b-instruct-v0.2"},
 }
 
 def ask(question, provider="ollama", model=None):
